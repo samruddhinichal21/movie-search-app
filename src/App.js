@@ -1,25 +1,42 @@
-import logo from './logo.svg';
-import './App.css';
+import React, { useState } from "react";
+import SearchBar from "./components/SearchBar";
+import MovieList from "./components/MovieList";
 
 function App() {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [movies, setMovies] = useState([]);
+
+  const API_KEY = "239d5b22";
+
+  const fetchMovies = async () => {
+    if (!searchQuery) return;
+
+    const response = await fetch(
+      `https://www.omdbapi.com/?s=${searchQuery}&apikey=${API_KEY}`
+    );
+    const data = await response.json();
+
+    if (data.Search) {
+      setMovies(data.Search);
+    } else {
+      setMovies([]);
+    }
+  };
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div>
+      <h1>🎬 Movie Search App</h1>
+
+      <SearchBar
+        searchQuery={searchQuery}
+        setSearchQuery={setSearchQuery}
+        fetchMovies={fetchMovies}
+      />
+
+      <MovieList movies={movies} />
     </div>
   );
 }
 
 export default App;
+
